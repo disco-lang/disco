@@ -1483,7 +1483,16 @@ checkPattern p@(PList ps) ty = do
   listCtxtAps <- mapM (`checkPattern` tyl) ps
   let (ctxs, aps) = unzip listCtxtAps
   return (mconcat ctxs, APList (TyList tyl) aps)
-checkPattern (PArith k p x) ty = error "Typechecking for arithmetic patterns unhandled" -- XXX checkPattern for PArith
+
+-- Only TyN and TyZ are valid types for arithmetic patterns.
+checkPattern (PArith k p x) ty = do
+  case k < 0 || p < 0 of
+    -- If either constant is negative, we require a type of TyZ.
+    True -> constraint $ CEq TyZ ty
+    -- Otherwise, it just needs to be N or Z.
+    False -> constraint $ CSub ty TyZ
+
+  return (singleCtx (localName x) (toPolyType ty), APArith ty k p (coerce x))
 
 ------------------------------------------------------------
 -- Constraints for abs, floor/ceiling/idiv, and exp

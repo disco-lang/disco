@@ -57,6 +57,7 @@ data Ident where
   KChar :: Char -> Ident
   KLeft :: Ident
   KRight :: Ident
+  KArith :: Integer -> Integer -> Ident
   KUnknown :: Ident
   deriving (Show, Eq, Ord)
 
@@ -99,6 +100,9 @@ left tl = DataCon {dcIdent = KLeft, dcTypes = [tl]}
 
 right :: Ty.Type -> DataCon
 right tr = DataCon {dcIdent = KRight, dcTypes = [tr]}
+
+arith :: Ty.Type -> Integer -> Integer -> DataCon
+arith t k p = DataCon {dcIdent = KArith k p, dcTypes = [t]}
 
 tyDataCons :: Ty.Type -> Ty.TyDefCtx -> Constructors
 tyDataCons ty ctx = tyDataConsHelper $ resolveAlias ty ctx

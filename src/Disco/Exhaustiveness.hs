@@ -36,6 +36,7 @@ import Disco.AST.Surface (
 import Disco.AST.Typed (
   APattern,
   ATerm,
+  pattern APArith,
   pattern APBool,
   pattern APChar,
   pattern APCons,
@@ -120,6 +121,7 @@ exampleToDiscoPattern e@(ExamplePat TI.DataCon {TI.dcIdent = ident, TI.dcTypes =
   (TI.KChar c, _) -> PChar c
   (TI.KLeft, [l]) -> PInj L $ exampleToDiscoPattern l
   (TI.KRight, [r]) -> PInj R $ exampleToDiscoPattern r
+  (TI.KArith _k _p, _) -> error "KArith unimplemented in exampleToDiscoPattern"
   (TI.KLeft, _) -> error "Found KLeft data constructor with 0 or multiple arguments"
   (TI.KRight, _) -> error "Found KRight data constructor with 0 or multiple arguments"
 
@@ -216,6 +218,10 @@ desugarMatch var pat = case pat of
       R -> TI.newVar tr
     guards <- desugarMatch newVar subPat
     return $ (var, GMatch dc [newVar]) : guards
+  (APArith ty k p n) -> do
+    let newVar = TI.TypedVar (n, ty)
+        dc = TI.arith ty k p
+    return [(var, GMatch dc [newVar])]
   _ -> return []
 
 data Gdt where

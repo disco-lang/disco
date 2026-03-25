@@ -1030,7 +1030,7 @@ termToPattern (TBin Add t1 t2) =
     _ -> Nothing
 termToPattern (TBin Mul t1 t2) =
   case (termToPattern t1, termToPattern t2) of
-    (Just (PInt n1), Just (PInt n2)) -> Just $ PInt (n1 + n2)
+    (Just (PInt n1), Just (PInt n2)) -> Just $ PInt (n1 * n2)
     (Just (PInt n), Just (PVar x)) -> Just $ PArith 0 n x
     (Just (PVar x), Just (PInt n)) -> Just $ PArith 0 n x
     (Just (PInt n), Just (PArith k p x)) -> Just $ PArith (n * k) (n * p) x

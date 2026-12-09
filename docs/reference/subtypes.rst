@@ -93,7 +93,7 @@ types, more complex algebraic types can be subtypes of each other too.
 
     ::
 
-       Disco> p(g)
+       Disco> g(p)
        5/6
 
     Since ``N`` is a subtype of ``Z``, and ``N`` is a subtype of
